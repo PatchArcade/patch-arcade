@@ -107,8 +107,7 @@ function render() {
     heart.setAttribute("viewBox", "0 0 22 20");
     const shape = document.createElementNS(ns, "path");
     shape.setAttribute("d", "M1 4h3V1h5v3h4V1h5v3h3v7h-3v3h-3v2h-2v3H9v-3H7v-2H4v-3H1Z");
-    shape.setAttribute("fill", i < lives ? "#ff607e" : "#e7e3f1");
-    shape.setAttribute("stroke", "#211e34");
+    if (i < lives) shape.setAttribute("class", "on");
     shape.setAttribute("stroke-width", "1.7");
     heart.append(shape);
     el("lives").append(heart);

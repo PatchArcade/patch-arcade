@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 32" shape-rendering="crispEdges">
-<path fill="#1c1832" d="M6 0h4v4h4v4h10V4h4V0h4v5h-3v4h3v4h3v4h3v9h-4v-6h-3v5h-4v3h5v4h-9v-6h-8v6H6v-4h5v-3H7v-5H4v6H0v-9h3v-4h3V9h3V5H6z"/>
+<style>.ink{fill:#1c1832}@media(prefers-color-scheme:dark){.ink{fill:#d7cff7}}</style>
+<path class="ink" d="M6 0h4v4h4v4h10V4h4V0h4v5h-3v4h3v4h3v4h3v9h-4v-6h-3v5h-4v3h5v4h-9v-6h-8v6H6v-4h5v-3H7v-5H4v6H0v-9h3v-4h3V9h3V5H6z"/>
 <path fill="#8655ff" d="M10 10h18v3h3v4h-3v5h-4v2H14v-2h-4v-5H7v-4h3z"/>
 <path fill="#b99aff" d="M10 10h18v2H10zM7 13h3v3H7z"/>
 <path fill="#1c1832" d="M11 13h16v7H11z"/><path fill="#d4ff58" d="M13 14h4v4h-4zm8 0h4v4h-4z"/>

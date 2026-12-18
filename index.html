@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Patch Arcade · Spot the bug</title>
 <meta name="description" content="One tiny coding puzzle every day. Find the broken line in Python, JavaScript or SQL, reveal the fix and challenge a friend.">
-<meta name="theme-color" content="#f6f4ff">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141124">
 <meta property="og:title" content="Can you spot the bug in three tries?">
 <meta property="og:description" content="Play Patch Arcade. A daily debugging puzzle in your browser.">
 <meta property="og:image" content="https://patcharcade.github.io/patch-arcade/art/cover.png">
@@ -53,7 +55,7 @@
 </div>
 </section>
 <div class="below">
-<div class="stats"><svg aria-hidden="true" width="16" height="20" viewBox="0 0 16 20"><path fill="#ff9c50" stroke="#221c39" stroke-width="1.7" d="M7 1c0 6-6 7-6 11a7 7 0 0 0 14 0q0-4-3-6v4Q12 5 7 1Z"/></svg><span id="streak">0 day streak</span></div>
+<div class="stats"><svg aria-hidden="true" width="16" height="20" viewBox="0 0 16 20"><path fill="#ff9c50" stroke-width="1.7" d="M7 1c0 6-6 7-6 11a7 7 0 0 0 14 0q0-4-3-6v4Q12 5 7 1Z"/></svg><span id="streak">0 day streak</span></div>
 <div class="modes"><button class="plain" id="daily" aria-keyshortcuts="D" title="Back to the daily puzzle (D)" hidden>← Daily <kbd>D</kbd></button><button class="plain" id="practice">Practice mode →</button></div>
 </div>
 <footer><span>Have a bug worth sharing?</span> <a id="contribute" href="https://github.com/PatchArcade/patch-arcade/blob/main/CONTRIBUTING.md">Add a puzzle ↗</a></footer>
