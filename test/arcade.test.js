@@ -1,4 +1,7 @@
 "use strict";
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { round, streak, summary, dailyIndex, dayNumber, shortcut } = require("../engine");
@@ -72,4 +75,52 @@ test("D returns from practice to the daily puzzle; number keys still pick lines"
     assert.equal(shortcut(key("x"), state), null);
   }
   assert.equal(shortcut(key("2"), { dailyMode: true, dialogOpen: true }), null);
+});
+
+function load404() {
+  const html = fs.readFileSync(path.join(__dirname, "..", "404.html"), "utf8");
+  const match = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert.ok(match, "404.html includes inline script");
+  const exports = vm.runInNewContext(
+    match[1] + "\n;({ puzzle404, rootPath, playRound });",
+    { console }
+  );
+  return { html, ...exports };
+}
+
+test("404 page resolves project subpaths and leaves progress untouched", () => {
+  const { html, rootPath } = load404();
+  assert.match(html, /<meta\s+name="robots"\s+content="noindex">/);
+  assert.match(html, /id="daily-hero"[^>]*>Play Daily Puzzle/);
+  assert.doesNotMatch(html, /\b(localStorage|sessionStorage|pa1:|innerHTML|onclick=)/);
+  assert.equal(rootPath("/patch-arcade/foo/bar", "https:"), "/patch-arcade/");
+  assert.equal(rootPath("/patch-arcade/missing", "https:"), "/patch-arcade/");
+  assert.equal(rootPath("/patch-arcade", "https:"), "/patch-arcade/");
+  assert.equal(rootPath("/patch-arcade-other/foo", "https:"), "/");
+  assert.equal(rootPath("/foo/bar", "http:"), "/");
+  assert.equal(rootPath("/", "http:"), "/");
+  assert.equal(rootPath("/404.html", "file:"), "./index.html");
+});
+
+test("404 mini-puzzle obeys puzzle constraints and round logic", () => {
+  const { puzzle404, playRound } = load404();
+  assert.match(puzzle404.file, /^[a-z0-9_-]+\.(js|py|sql)$/);
+  for (const field of [puzzle404.title, puzzle404.goal, puzzle404.why, puzzle404.fix]) {
+    assert.ok(field.trim());
+  }
+  assert.ok(puzzle404.code.length >= 3 && puzzle404.code.length <= 9);
+  for (const line of [...puzzle404.code, puzzle404.fix]) {
+    assert.doesNotMatch(line, /[\r\n\t]/);
+    assert.ok(line.length <= 56);
+  }
+  assert.ok(Number.isInteger(puzzle404.line) && puzzle404.code[puzzle404.line - 1]?.trim());
+  assert.notEqual(puzzle404.code[puzzle404.line - 1], puzzle404.fix);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(playRound([puzzle404.line], puzzle404))),
+    round([puzzle404.line], puzzle404)
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(playRound([1, 1, 2, 4], puzzle404))),
+    { guesses: [1, 2, 4], won: false, done: true, lives: 0 }
+  );
 });

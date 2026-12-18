@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>404 · Route not found · Patch Arcade</title>
+<meta name="theme-color" content="#f6f4ff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 32' shape-rendering='crispEdges'%3E%3Cpath fill='%231c1832' d='M6 0h4v4h4v4h10V4h4V0h4v5h-3v4h3v4h3v4h3v9h-4v-6h-3v5h-4v3h5v4h-9v-6h-8v6H6v-4h5v-3H7v-5H4v6H0v-9h3v-4h3V9h3V5H6z'/%3E%3Cpath fill='%238655ff' d='M10 10h18v3h3v4h-3v5h-4v2H14v-2h-4v-5H7v-4h3z'/%3E%3Cpath fill='%23b99aff' d='M10 10h18v2H10zM7 13h3v3H7z'/%3E%3Cpath fill='%231c1832' d='M11 13h16v7H11z'/%3E%3Cpath fill='%23d4ff58' d='M13 14h4v4h-4zm8 0h4v4h-4z'/%3E%3C/svg%3E">
+<style>
+* { box-sizing: border-box }
+:root { --ink: #201b35; --accent: #6840de; --lime: #d6ff67; --paper: #f6f4ff; --mono: "Cascadia Code", Consolas, monospace; color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif }
+body { margin: 0; min-height: 100vh; background: radial-gradient(#dcd7ef .8px, transparent 1px) 0 0/18px 18px, var(--paper) }
+header { background: #fff; border-bottom: 2px solid var(--ink) }
+nav, main { width: min(900px, 91%); margin: auto }
+nav, .brand, .links, .button, .plain, .hero, .hero-actions, .row, .tags, #lives, .bar, .lights, .actions { display: flex; align-items: center }
+nav, .hero, .row { justify-content: space-between }
+nav { height: 74px }
+a, button { color: inherit; font: inherit }
+button, .button { cursor: pointer }
+button:disabled { cursor: default }
+button { border: 0; padding: 0; background: none }
+a { text-underline-offset: 3px }
+:focus-visible { outline: 3px solid #9b70ff; outline-offset: 4px }
+[hidden] { display: none!important }
+.brand { font-size: 23px; font-weight: 850; letter-spacing: -1px; gap: 11px; text-decoration: none }
+.links { gap: 28px }
+.plain, .button { gap: 8px; font-size: 14px; font-weight: 700; text-decoration: none; min-height: 40px }
+.plain:hover, a:not(.button):hover { color: var(--accent) }
+.button { justify-content: center; border: 2px solid var(--ink); background: white; border-radius: 8px; padding: 9px 16px; box-shadow: 3px 3px var(--ink); transition: background-color .12s, color .12s }
+.button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px var(--ink) }
+.button:active { transform: translate(2px, 2px); box-shadow: none }
+.button kbd { font: 700 11px/1 var(--mono); padding: 2px 5px; border: 1.5px solid currentColor; border-radius: 4px }
+.ink { color: white; background: var(--ink); box-shadow: none; padding: 7px 15px }
+.ink:hover { background: var(--accent); box-shadow: none }
+.ink svg { fill: #ffdb6c; stroke: #ffdb6c }
+.primary { background: var(--lime) }
+.hero { padding: 40px 0 31px; gap: 18px }
+.kicker, .tag, #number, .bar, .instruction, #message { font: 700 13px/1.4 var(--mono) }
+.kicker { display: flex; align-items: center; gap: 9px; letter-spacing: 1.4px; color: #5933c1 }
+.kicker:before { content: ""; background: var(--accent); width: 9px; height: 9px; box-shadow: 3px 3px #cbbbff }
+h1, h2, p { margin: 0 }
+h1 { font-size: clamp(42px, 7.6vw, 76px); line-height: 1.08; letter-spacing: -.065em; font-weight: 850; margin: 6px 0 9px }
+h1 span { color: var(--accent) }
+.hero p { font-size: 18px; letter-spacing: -.3px; color: #534e6a; max-width: 52ch }
+.route-chip { display: inline-block; font: 700 14px/1.3 var(--mono); background: #eae3ff; color: #5032ad; padding: 2px 8px; border-radius: 5px; overflow-wrap: anywhere }
+.hero-actions { margin-top: 20px; gap: 14px; flex-wrap: wrap }
+.scene { position: relative; width: 38%; flex-shrink: 0; align-self: flex-end; margin-bottom: 6px }
+.scene svg { display: block }
+.scene .track { width: 100%; height: auto }
+.scene .bug { position: absolute; width: 25%; height: auto; left: 47%; top: 17%; transform: rotate(9deg) }
+.scene.patched .bug { transform: rotate(0deg) }
+@media (prefers-reduced-motion: no-preference) {
+  .button { transition: transform .12s, box-shadow .12s, background-color .12s, color .12s }
+  .scene .bug { animation: bounce 3.4s steps(8) infinite; transition: transform .25s ease-out }
+  .scene.patched .bug { animation: hop .55s steps(6) 1 }
+}
+@keyframes bounce { 0%, 65%, 100% { translate: 0 0 } 80% { translate: 0 -15% } }
+@keyframes hop { 0%, 100% { translate: 0 0 } 45% { translate: 0 -28% } }
+#game { background: white; border: 2px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px var(--ink); overflow: hidden; margin-bottom: 30px }
+.intro { padding: 23px 30px 22px }
+.tags { gap: 12px }
+.tag { background: #eae3ff; color: #5032ad; padding: 3px 10px; border-radius: 5px }
+#number { color: #635c7c; letter-spacing: .5px }
+#lives { gap: 7px }
+#lives svg { width: 22px; height: 20px }
+h2 { font-size: 28px; font-weight: 800; line-height: 1.22; letter-spacing: -1px; margin: 10px 0 5px }
+#goal, #why { color: #49435e; font-size: 17px }
+.editor { background: #211e34; color: #faf9ff }
+.bar { background: #302c46; min-height: 43px; padding: 0 30px; color: #edeaff; gap: 18px; font-weight: 500 }
+.lights { gap: 6px }
+.lights i { width: 10px; height: 10px; border-radius: 50%; background: #ff7786 }
+.lights i:nth-child(2) { background: #ffce67 }
+.lights i:nth-child(3) { background: #a8e483 }
+.instruction { margin-left: auto; color: #c2bbdc; letter-spacing: 1.5px; font-size: 11px }
+#code { padding: 14px 0 }
+.line { display: flex; align-items: stretch; color: inherit; width: 100%; text-align: left; padding: 0 22px 0 0; min-height: 36px; border-left: 4px solid transparent; font: 16px/1.5 var(--mono) }
+.line code { padding: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; min-width: 0 }
+.line .num { flex: 0 0 58px; padding-top: 6px; text-align: center; color: #a6a1c4; margin-right: 21px; border-right: 1px solid #423c5a; font-size: 15px }
+.line:focus-visible { outline: 2px dashed var(--lime); outline-offset: -3px }
+.line:enabled:is(:hover, :focus-visible) { background: #43376d; border-color: #aa8afd }
+.line:enabled:hover .num { color: white }
+.line.bad { background: #562e46; border-color: #ff7786 }
+.line.good { background: #20443e; border-color: #b9ff89 }
+.bad .num { color: #ffa4b3 }
+.good .num { color: #c3ff8f }
+.kw { color: #c49dff }
+.string { color: #c6ef91 }
+.fn { color: #80dcff }
+.digit { color: #ffca80 }
+#message { padding: 17px 30px; font-size: 14px; display: flex; align-items: center; gap: 12px; color: #4c4468 }
+#message:before { content: ">_"; color: var(--accent); font-weight: 800 }
+#message.win { color: #166346 }
+#message.miss { color: #a12d4b }
+#result { padding: 0 30px 25px }
+.patch { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #ecffda; border: 1px solid #97c56e; border-radius: 6px; color: #185438 }
+.patch code { overflow-wrap: anywhere; font: 15px/1.5 var(--mono) }
+#why { margin: 14px 0 18px }
+.actions { gap: 18px }
+.actions .plain { margin-left: auto; color: #5632bc }
+footer { text-align: center; padding: 22px 0 32px; border-top: 1px dashed #bcb3da; color: #5b5475; font-size: 14px }
+footer a { color: #5632bc; font-weight: 700 }
+noscript { display: block; padding: 0 30px 22px; color: #49435e; font-size: 14px }
+@media (forced-colors: active) {
+  .button, .tag, .patch, #game { border: 2px solid CanvasText; box-shadow: none }
+  .line { border-left: 4px solid transparent }
+  .line.bad, .line.good { border-left-width: 6px; border-left-color: Highlight }
+  :focus-visible, .line:focus-visible { outline: 3px solid Highlight }
+}
+@media (max-width: 680px) {
+  nav { height: 60px }
+  .brand { font-size: 19px; gap: 7px }
+  .brand svg { width: 28px; height: auto }
+  .links { gap: 10px }
+  .lights { display: none }
+  .ink { font-size: 13px; padding: 6px 9px; gap: 5px }
+  .hero { padding: 25px 0 22px; position: relative }
+  .hero p { font-size: 15px }
+  h1 { font-size: clamp(35px, 9.5vw, 56px) }
+  .kicker { font-size: 11px; letter-spacing: 1px }
+  .scene { width: 26%; position: absolute; right: 0; top: 24px }
+  .scene .bug { width: 40%; left: 37%; top: -8% }
+  .intro { padding: 17px }
+  h2 { font-size: 23px }
+  #goal, #why { font-size: 15px }
+  #lives { gap: 5px }
+  #lives svg { width: 18px }
+  .bar { padding: 0 17px; min-height: 37px }
+  #code { padding: 10px 0 }
+  .line { padding-right: 9px; font-size: clamp(12px, 3.45vw, 15px); min-height: 37px }
+  .line code { padding: 8px 0 }
+  .line .num { flex-basis: 32px; font-size: 13px; padding-top: 8px; margin-right: 10px }
+  #message { padding: 15px 17px; font-size: 13px; gap: 8px }
+  #result { padding: 0 17px 18px }
+  .actions { flex-wrap: wrap; gap: 13px }
+  .actions .button { flex: 1; padding: 9px 10px }
+  .actions .plain { margin: 4px auto 0; justify-content: center; width: 100% }
+  #game { box-shadow: 4px 4px var(--ink); border-radius: 12px }
+  footer { font-size: 13px }
+}
+@media (max-width: 355px) { .scene { display: none } .brand { font-size: 17px } .links { gap: 3px } }
+</style>
+</head>
+<body>
+<header><nav aria-label="Main">
+<a class="brand" id="brand-link" data-home href="https://patcharcade.github.io/patch-arcade/"><svg width="36" height="32" viewBox="0 0 38 32" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1c1832" d="M6 0h4v4h4v4h10V4h4V0h4v5h-3v4h3v4h3v4h3v9h-4v-6h-3v5h-4v3h5v4h-9v-6h-8v6H6v-4h5v-3H7v-5H4v6H0v-9h3v-4h3V9h3V5H6z"/><path fill="#8655ff" d="M10 10h18v3h3v4h-3v5h-4v2H14v-2h-4v-5H7v-4h3z"/><path fill="#b99aff" d="M10 10h18v2H10zM7 13h3v3H7z"/><path fill="#1c1832" d="M11 13h16v7H11z"/><path fill="#d4ff58" d="M13 14h4v4h-4zm8 0h4v4h-4z"/></svg>Patch Arcade</a>
+<div class="links">
+<a id="github" class="button ink" href="https://github.com/PatchArcade/patch-arcade" aria-label="View source on GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m12 2 3.15 6.4 7 1.02-5.1 4.95 1.2 7L12 18l-6.25 3.37 1.2-7-5.1-4.95 7-1.02Z"/></svg>GitHub</a>
+</div>
+</nav></header>
+<main>
+<section class="hero">
+<div>
+<div class="kicker">HTTP 404  /  ROUTE NOT FOUND</div>
+<h1>Bug #404<span>.</span></h1>
+<p id="route-status">No route matches this path. Jump back into today’s debugging puzzle anytime.</p>
+<div class="hero-actions">
+<a class="button primary" id="daily-hero" data-home href="https://patcharcade.github.io/patch-arcade/" aria-keyshortcuts="D">Play Daily Puzzle → <kbd aria-hidden="true">D</kbd></a>
+</div>
+</div>
+<div class="scene" id="scene" aria-hidden="true">
+<svg class="track" viewBox="0 0 360 132" fill="none"><g stroke="#231c39" stroke-width="3" stroke-linejoin="miter"><path d="M0 120h356m-304 8h42m165 0h17"/><path stroke-dasharray="7 7" d="M39 113Q79 38 118 106Q163 10 220 59" stroke-width="2"/><path fill="#fff" d="M13 52V40h10V29h26v10h14v13zM285 25V14h14V6h18v8h8v11z"/><path fill="#d4ff58" d="M315 118V99h-14V78h9v11h5V68h11v33h5V85h9v25h-14v8z"/><path d="M234 109h20m-13-7h18m-97-56h25m-11-9h18m-41 22h18"/><path d="M96 19v9h-9v4h9v9h4v-9h9v-4h-9v-9zM273 67v7h-7v4h7v7h4v-7h7v-4h-7v-7z" fill="#ffd85c" stroke-width="2"/></g><g fill="#231c39"><path d="M41 113h6v6h-6zm-7-7h4v4h-4zm81-1h6v6h-6zm10 2h4v4h-4zM137 28h4v4h-4zm120-16h5v5h-5zM69 91h5v5h-5zm211 36h5v3h-5zM185 112h43v4h-43z"/></g></svg>
+<svg class="bug" viewBox="0 0 38 32" shape-rendering="crispEdges"><path fill="#1c1832" d="M6 0h4v4h4v4h10V4h4V0h4v5h-3v4h3v4h3v4h3v9h-4v-6h-3v5h-4v3h5v4h-9v-6h-8v6H6v-4h5v-3H7v-5H4v6H0v-9h3v-4h3V9h3V5H6z"/><path fill="#8655ff" d="M10 10h18v3h3v4h-3v5h-4v2H14v-2h-4v-5H7v-4h3z"/><path fill="#b99aff" d="M10 10h18v2H10zM7 13h3v3H7z"/><path fill="#1c1832" d="M11 13h16v7H11z"/><path fill="#d4ff58" d="M13 14h4v4h-4zm8 0h4v4h-4z"/></svg>
+</div>
+</section>
+<section id="game" aria-labelledby="puzzle-title">
+<div class="intro">
+<div class="row">
+<div class="tags"><span class="tag" id="lang">JavaScript</span><span id="number">#404</span></div>
+<div id="lives" role="img" aria-label="3 of 3 hearts left"></div>
+</div>
+<h2 id="puzzle-title">The inverted 404</h2>
+<p id="goal"></p>
+</div>
+<div class="editor">
+<div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span id="file"></span><span class="instruction" id="instruction">SELECT A LINE</span></div>
+<div id="code" role="group" aria-label="Choose the line with the bug"></div>
+</div>
+<div id="message" role="status" aria-live="polite"></div>
+<div id="result" hidden>
+<div class="patch"><strong>+</strong><code id="fix"></code></div>
+<p id="why"></p>
+<div class="actions">
+<a class="button primary" id="daily-result" data-home href="https://patcharcade.github.io/patch-arcade/">Play Daily Puzzle →</a>
+<button type="button" class="plain" id="replay">Try again ↻</button>
+</div>
+</div>
+<noscript>Turn on JavaScript for the Bug #404 puzzle, or use Play Daily Puzzle above.</noscript>
+</section>
+<footer><span>Have a bug worth sharing?</span> <a href="https://github.com/PatchArcade/patch-arcade/blob/main/CONTRIBUTING.md">Add a puzzle ↗</a></footer>
+</main>
+<script>
+"use strict";
+
+const puzzle404 = {
+  file: "router.js",
+  title: "The inverted 404",
+  goal: 'Return 200 for known routes and 404 for unknown ones. Visiting "/" returns 404, and "/missing" returns 200.',
+  code: [
+    'const pages = ["/", "/practice"];',
+    "function routeStatus(path) {",
+    "  if (pages.indexOf(path)) {",
+    "    return 200;",
+    "  }",
+    "  return 404;",
+    "}",
+    'console.log(routeStatus("/"));'
+  ],
+  line: 3,
+  fix: "  if (pages.includes(path)) {",
+  why: 'indexOf returns 0 for "/" (falsy) and -1 for unknown paths (truthy). Use pages.includes(path) or compare >= 0.'
+};
+
+function rootPath(pathname, protocol) {
+  if (protocol === "file:") return "./index.html";
+  if (pathname === "/patch-arcade" || pathname.startsWith("/patch-arcade/")) {
+    return "/patch-arcade/";
+  }
+  return "/";
+}
+
+function playRound(guesses, puzzle) {
+  const valid = [];
+  for (const line of Array.isArray(guesses) ? guesses : []) {
+    if (!Number.isInteger(line) || !puzzle.code[line - 1]?.trim() || valid.includes(line)) continue;
+    valid.push(line);
+    if (line === puzzle.line || valid.length === 3) break;
+  }
+  const won = valid.includes(puzzle.line);
+  return { guesses: valid, won, done: won || valid.length === 3, lives: 3 - valid.length + Number(won) };
+}
+
+if (typeof document !== "undefined") (() => {
+  const el = id => document.getElementById(id);
+  const home = rootPath(location.pathname, location.protocol);
+  const applyHome = target => {
+    for (const link of document.querySelectorAll("[data-home]")) {
+      link.setAttribute("href", target);
+    }
+  };
+  applyHome(home);
+
+  const routeStatus = el("route-status");
+  if (routeStatus && location.protocol !== "file:") {
+    const chip = document.createElement("code");
+    chip.className = "route-chip";
+    chip.textContent = location.pathname + location.search;
+    routeStatus.replaceChildren(
+      "No route matches ",
+      chip,
+      ". Jump straight into today’s puzzle anytime, or spot the bug below."
+    );
+  }
+
+  // Handle renamed GitHub Pages forks without extra requests on /patch-arcade/ or local /.
+  const segments = location.pathname.split("/").filter(Boolean);
+  if (location.protocol !== "file:" && home === "/" && segments.length > 1 && location.hostname.endsWith(".github.io")) {
+    const candidate = "/" + segments[0] + "/";
+    fetch(candidate + "puzzles.json", { method: "HEAD", cache: "no-store" })
+      .then(res => { if (res.ok) applyHome(candidate); })
+      .catch(() => {});
+  }
+
+  // Create text nodes and spans only; never render snippets as HTML.
+  function highlight(target, source) {
+    const tokens = /('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\b(?:const|let|function|return|if)\b|\b\d+(?:\.\d+)?\b|[A-Za-z_]\w*(?=\())/g;
+    source.split(tokens).forEach((part, i) => {
+      if (i % 2 === 0) return target.append(part);
+      const span = document.createElement("span");
+      span.className = /^['"]/.test(part) ? "string" : /^\d/.test(part) ? "digit" :
+        /^(?:const|let|function|return|if)$/.test(part) ? "kw" : "fn";
+      span.textContent = part;
+      target.append(span);
+    });
+  }
+
+  el("puzzle-title").textContent = puzzle404.title;
+  el("goal").textContent = puzzle404.goal;
+  el("file").textContent = puzzle404.file;
+  el("fix").textContent = puzzle404.fix.trim();
+  el("why").textContent = puzzle404.why;
+
+  const codeBox = el("code");
+  let state = playRound([], puzzle404);
+
+  puzzle404.code.forEach((source, i) => {
+    const n = i + 1;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "line";
+    const num = document.createElement("span");
+    num.className = "num";
+    num.textContent = n;
+    const code = document.createElement("code");
+    highlight(code, source);
+    btn.append(num, code);
+    btn.addEventListener("click", () => choose(n));
+    codeBox.append(btn);
+  });
+
+  function render() {
+    const { guesses, won, done, lives } = state;
+    el("lives").setAttribute("aria-label", lives + " of 3 hearts left");
+    el("lives").replaceChildren();
+    for (let i = 0; i < 3; i++) {
+      const ns = "http://www.w3.org/2000/svg";
+      const heart = document.createElementNS(ns, "svg");
+      heart.setAttribute("viewBox", "0 0 22 20");
+      heart.setAttribute("aria-hidden", "true");
+      const shape = document.createElementNS(ns, "path");
+      shape.setAttribute("d", "M1 4h3V1h5v3h4V1h5v3h3v7h-3v3h-3v2h-2v3H9v-3H7v-2H4v-3H1Z");
+      shape.setAttribute("fill", i < lives ? "#ff607e" : "#e7e3f1");
+      shape.setAttribute("stroke", "#211e34");
+      shape.setAttribute("stroke-width", "1.7");
+      heart.append(shape);
+      el("lives").append(heart);
+    }
+    [...codeBox.children].forEach((btn, i) => {
+      const n = i + 1;
+      const correct = done && n === puzzle404.line;
+      const wrong = !correct && guesses.includes(n);
+      btn.disabled = done || wrong;
+      btn.classList.toggle("bad", wrong);
+      btn.classList.toggle("good", correct);
+      btn.querySelector(".num").textContent = correct ? "✓" : wrong ? "×" : n;
+      btn.setAttribute("aria-label", "Line " + n + (correct ? ", bug found" : wrong ? ", incorrect" : "") + ". " + puzzle404.code[i]);
+    });
+    const message = el("message");
+    message.className = won ? "win" : guesses.length ? "miss" : "";
+    message.textContent = done
+      ? (won ? 'Bug found! Route "/" returns 200 again.' : "Out of hearts. Here’s the fix for line " + puzzle404.line + ".")
+      : guesses.length
+        ? "Line " + guesses.at(-1) + " is fine. " + lives + (lives === 1 ? " try left." : " tries left.")
+        : "Tap the buggy line or press its number.";
+    el("instruction").textContent = done ? "ROUND OVER" : "SELECT A LINE";
+    el("scene").classList.toggle("patched", won);
+    el("result").hidden = !done;
+  }
+
+  function choose(n) {
+    if (state.done || !puzzle404.code[n - 1]?.trim() || state.guesses.includes(n)) return;
+    const hadFocus = codeBox.contains(document.activeElement);
+    state = playRound([...state.guesses, n], puzzle404);
+    render();
+    if (state.done) {
+      el("result").scrollIntoView({ block: "nearest" });
+      if (hadFocus) el("daily-result").focus();
+    } else if (hadFocus) {
+      codeBox.querySelector(":enabled")?.focus();
+    }
+  }
+
+  el("replay").addEventListener("click", () => {
+    state = playRound([], puzzle404);
+    render();
+    codeBox.querySelector(":enabled")?.focus();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (/^[1-8]$/.test(event.key)) choose(Number(event.key));
+    else if (!event.shiftKey && event.key.toLowerCase() === "d") el("daily-hero").click();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
