@@ -494,5 +494,19 @@
     "line": 2,
     "fix": "    picked = tasks[0:3]",
     "why": "Python slices exclude the stop index, so [0:2] keeps only indices 0 and 1. Using 3 as the stop index includes the third task at index 2."
+  },
+  {
+    "file": "session.js",
+    "title": "The id that never matches",
+    "goal": "Find the logged-in user. Storage returns the id as text, and the lookup finds nobody.",
+    "code": [
+      "const stored = '5';",
+      "const users = [{ id: 5, name: 'Ada' }];",
+      "const me = users.find(u => u.id === stored);",
+      "console.log(me);"
+    ],
+    "line": 3,
+    "fix": "const me = users.find(u => u.id === Number(stored));",
+    "why": "Strict equality never converts types, so 5 and '5' differ. Convert the stored text to a number before comparing."
   }
 ]
