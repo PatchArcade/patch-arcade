@@ -14,6 +14,14 @@ Send a challenge to someone who knows [JavaScript](https://patcharcade.github.io
 
 The daily puzzle changes at midnight UTC and cycles through the collection. Practice mode leaves your daily streak alone. Progress lives in your browser. The game has no accounts, ads, analytics or runtime dependencies. Snippets are rendered as text.
 
+## Back up your streak
+
+Choose **Back up / restore** beside your streak, then **Copy restore link**. Save the link somewhere private before clearing browser data or changing devices. The offline edition copies a code instead. Each backup captures your daily wins at that moment, so save a fresh copy after your next win.
+
+Opening a restore link automatically adds its win dates to this browser and removes the `#sync=` fragment from the address bar. You can also paste a link or code into **Back up / restore** in either edition. Restoring twice counts each day once. Guesses, puzzle answers and practice rounds stay out of the backup.
+
+Anyone with the link can read or import the dates. Only open restore links you trust. Use **Copy result** to share a challenge with friends.
+
 ## Run it locally
 
 Clone the repository and run `python -m http.server 8000 --bind 127.0.0.1` from the project root. Open [localhost:8000](http://localhost:8000/). No install step is needed.

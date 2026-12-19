@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { round, streak, summary, dailyIndex, dayNumber, shortcut } = require("../engine");
+const { round, streak, encodeWins, decodeWins, mergeWins, summary, dailyIndex, dayNumber, shortcut } = require("../engine");
 const puzzles = require("../puzzles.json");
 
 test("every puzzle has a valid target and one-line patch", () => {
@@ -72,4 +72,31 @@ test("D returns from practice to the daily puzzle; number keys still pick lines"
     assert.equal(shortcut(key("x"), state), null);
   }
   assert.equal(shortcut(key("2"), { dailyMode: true, dialogOpen: true }), null);
+});
+
+test("backup codes preserve gaps and compress consecutive UTC days", () => {
+  for (const wins of [new Set(), new Set([0]), new Set([36, 0, 2, 1, 10, 35])]) {
+    assert.deepEqual(decodeWins(encodeWins(wins, 36), 36), wins);
+  }
+  assert.equal(encodeWins(new Set([36, 0, 2, 1, 10, 35, -1, 37, 1.5]), 36), "v1.0-2.a.z-10");
+  const year = new Set(Array.from({ length: 365 }, (_, i) => i));
+  assert.equal(encodeWins(year, 364), "v1.0-a4");
+  assert.deepEqual(decodeWins("v1.0-a4", 364), year);
+});
+
+test("reject a whole backup for malformed, overlapping or future days", () => {
+  for (const code of [null, "", "v2.0", "v1.", "v1.-1", "v1.00", "v1.0!", "v1.0.1",
+    "v1.1-1", "v1.2-1", "v1.0-2.2", "v1.2.0", "v1.0.b", "v1.0-zzzz", "v1" + ".0".repeat(1000)]) {
+    assert.equal(decodeWins(code, 10), null, code);
+  }
+});
+
+test("restoring twice keeps local wins and fills gaps without changing either input", () => {
+  const local = new Set([0, 3]);
+  const backup = decodeWins("v1.1-3", 3);
+  const merged = mergeWins(local, backup);
+  assert.equal(streak(3, merged), 4);
+  assert.deepEqual(mergeWins(merged, backup), merged);
+  assert.deepEqual(local, new Set([0, 3]));
+  assert.deepEqual(backup, new Set([1, 2, 3]));
 });

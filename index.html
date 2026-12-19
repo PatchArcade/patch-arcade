@@ -53,9 +53,10 @@
 </div>
 </section>
 <div class="below">
-<div class="stats"><svg aria-hidden="true" width="16" height="20" viewBox="0 0 16 20"><path fill="#ff9c50" stroke="#221c39" stroke-width="1.7" d="M7 1c0 6-6 7-6 11a7 7 0 0 0 14 0q0-4-3-6v4Q12 5 7 1Z"/></svg><span id="streak">0 day streak</span></div>
+<div class="stats"><svg aria-hidden="true" width="16" height="20" viewBox="0 0 16 20"><path fill="#ff9c50" stroke="#221c39" stroke-width="1.7" d="M7 1c0 6-6 7-6 11a7 7 0 0 0 14 0q0-4-3-6v4Q12 5 7 1Z"/></svg><span id="streak">0 day streak</span><button class="plain" id="backup" aria-haspopup="dialog">Back up / restore</button></div>
 <div class="modes"><button class="plain" id="daily" aria-keyshortcuts="D" title="Back to the daily puzzle (D)" hidden>← Daily <kbd>D</kbd></button><button class="plain" id="practice">Practice mode →</button></div>
 </div>
+<div id="restore-status" role="status"></div>
 <footer><span>Have a bug worth sharing?</span> <a id="contribute" href="https://github.com/PatchArcade/patch-arcade/blob/main/CONTRIBUTING.md">Add a puzzle ↗</a></footer>
 </main>
 <dialog id="rules" aria-labelledby="rules-title">
@@ -64,6 +65,19 @@
 <ol><li>Read what the program should do. Choose the one line that breaks it. You can also press its number key.</li><li>Each wrong guess costs a heart. After three misses or a correct guess, see the patch and why it works.</li><li>Solve the daily puzzle to build your streak. Everyone gets the same puzzle at midnight UTC. Practice whenever you like, and press D to return to the daily puzzle.</li></ol>
 <p>Progress stays in this browser. A shared result hides the answer. Code snippets are displayed as text and never executed.</p>
 <form method="dialog"><button class="button primary">Got it</button></form>
+</dialog>
+<dialog id="transfer" aria-labelledby="transfer-title">
+<form method="dialog"><button class="plain close" aria-label="Close backup">✕</button></form>
+<h2 id="transfer-title">Daily streak</h2>
+<p>Save a private copy of your daily wins. Make a new backup after each win. Anyone with the link can restore these dates.</p>
+<button class="button" id="copy-backup">Copy restore link</button>
+<p>Open your link or paste a link or code below to add wins without losing any. Guesses and practice rounds stay on this device.</p>
+<form id="restore">
+<label for="backup-code">Restore link or code</label>
+<input id="backup-code" required autocomplete="off" autocapitalize="off" spellcheck="false">
+<button class="button primary">Restore wins</button>
+</form>
+<div id="transfer-status" role="status"></div>
 </dialog>
 <dialog id="card" aria-labelledby="card-title">
 <form method="dialog"><button class="plain close" aria-label="Close scorecard">✕</button></form>

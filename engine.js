@@ -31,6 +31,42 @@ const Arcade = (() => {
     return n;
   }
 
+  // Version 1 stores sorted UTC days as base-36 ranges, e.g. v1.0-2.a.
+  function encodeWins(wins, today = dayNumber()) {
+    const days = [...wins].filter(n => Number.isInteger(n) && n >= 0 && n <= today)
+      .sort((a, b) => a - b);
+    const parts = ["v1"];
+    for (let i = 0; i < days.length; i++) {
+      const first = days[i];
+      while (days[i + 1] === days[i] + 1) i++;
+      parts.push(first.toString(36) + (days[i] === first ? "" : "-" + days[i].toString(36)));
+    }
+    return parts.join(".");
+  }
+
+  function decodeWins(code, today = dayNumber()) {
+    // Bound input before splitting. No valid history needs more than one entry per day.
+    if (typeof code !== "string" || code.length > 2 + (today + 1) * (1 + today.toString(36).length)) return null;
+    const [version, ...ranges] = code.split(".");
+    if (version !== "v1") return null;
+    const days = new Set();
+    let previous = -2;
+    for (const range of ranges) {
+      const match = /^(0|[1-9a-z][0-9a-z]*)(?:-([1-9a-z][0-9a-z]*))?$/.exec(range);
+      if (!match) return null;
+      const first = parseInt(match[1], 36);
+      const last = match[2] ? parseInt(match[2], 36) : first;
+      if (first <= previous + 1 || last > today || (match[2] && last <= first)) return null;
+      for (let n = first; n <= last; n++) days.add(n);
+      previous = last;
+    }
+    return days;
+  }
+
+  function mergeWins(local, imported) {
+    return new Set([...local, ...imported]);
+  }
+
   function summary(label, state, url) {
     const squares = state.guesses.map((_, i) => state.won && i === state.guesses.length - 1 ? "🟩" : "🟥");
     return "Patch Arcade " + label + "  " + (state.won ? state.guesses.length : "X") +
@@ -46,6 +82,6 @@ const Arcade = (() => {
     return null;
   }
 
-  return { dayNumber, dailyIndex, round, streak, summary, shortcut };
+  return { dayNumber, dailyIndex, round, streak, encodeWins, decodeWins, mergeWins, summary, shortcut };
 })();
 if (typeof module !== "undefined") module.exports = Arcade;

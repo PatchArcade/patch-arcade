@@ -84,7 +84,7 @@ h2 { font-size:28px; font-weight:800; line-height:1.22; letter-spacing:-1px; mar
 .actions .plain { margin-left:auto }
 #notice:not(:empty) { padding-top:14px; overflow-wrap:anywhere; user-select:all; white-space:pre-line }
 .below { margin:26px 0 30px; padding:0 4px }
-.stats { gap:8px; font-weight:650; font-size:14px }
+.stats { flex-wrap:wrap; gap:8px; font-weight:650; font-size:14px }
 .below .plain,footer a { color:#5632bc; font-weight:700 }
 footer { text-align:center; padding:22px 0 32px; border-top:1px dashed #bcb3da; color:#5b5475; font-size:14px }
 dialog { max-width:min(450px,90vw); padding:26px; overflow:auto; color:inherit }
@@ -92,6 +92,9 @@ dialog::backdrop { background:#211e3480 }
 #card { max-width:min(670px,92vw); padding:20px }
 #preview { display:block; width:100%; border-radius:10px; margin:20px auto }
 #card p { margin-bottom:0 }
+#backup-code { display:block; width:100%; margin:6px 0 14px; padding:10px; font:16px monospace; border:2px solid var(--ink); border-radius:8px }
+#transfer-status:not(:empty) { margin-top:14px }
+#restore-status:not(:empty) { margin-bottom:20px; text-align:center }
 dialog ol { padding-left:22px }
 dialog li { margin:10px 0 }
 dialog p { font-size:14px; margin:16px 0 }
