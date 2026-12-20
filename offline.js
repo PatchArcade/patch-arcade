@@ -4,7 +4,8 @@ const read = name => fs.readFileSync(name, "utf8");
 let html = read("index.html");
 for (const image of ["bug", "track"]) {
   const file = "art/" + image + ".svg";
-  html = html.replaceAll(file, "data:image/svg+xml;base64," + fs.readFileSync(file).toString("base64"));
+  const url = "data:image/svg+xml;base64," + fs.readFileSync(file).toString("base64");
+  html = html.replaceAll("./" + file, url).replaceAll(file, url);
 }
 const data = JSON.stringify(JSON.parse(read("puzzles.json"))).replaceAll("<", "\\u003c");
 html = html.replace('<link rel="stylesheet" href="style.css">', () => "<style>" + read("style.css") + "</style>");
