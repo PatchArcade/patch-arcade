@@ -82,23 +82,37 @@ function openPuzzle(id, mode) {
   render();
 }
 
-function choose(n) {
+// All writers of pa1:wins must read, merge and persist under the same lock.
+async function withWinsLock(save) {
+  const locks = globalThis.navigator?.locks;
+  return locks ? locks.request("pa1:restore", save) : save();
+}
+
+async function choose(n) {
   if (state.done || !puzzle.code[n - 1]?.trim() || state.guesses.includes(n)) return;
   const hadFocus = el("code").contains(document.activeElement);
   state = Arcade.round([...state.guesses, n], puzzle);
   cache.set(key, state.guesses);
   persist(key, state.guesses);
-  if (state.won && dailyMode) {
-    wins = Arcade.mergeWins(wins, readWins());
-    wins.add(today);
-    persist("wins", [...wins]);
-  }
+  const wonDaily = state.won && dailyMode;
+  if (wonDaily) wins.add(today);
   render();
   if (state.done) {
     el("result").scrollIntoView({ block: "nearest" });
     if (hadFocus) el("share").focus({ preventScroll: true });
   } else if (hadFocus) {
     el("code").querySelector(":enabled")?.focus({ preventScroll: true });
+  }
+  if (wonDaily) {
+    try {
+      await withWinsLock(() => {
+        wins = Arcade.mergeWins(wins, readWins());
+        persist("wins", [...wins]);
+        renderStreak();
+      });
+    } catch {
+      el("notice").textContent = "Couldn’t save this daily win. Back up your streak before closing the page.";
+    }
   }
 }
 
@@ -155,18 +169,79 @@ const transferStatus = el("transfer-status");
 const offline = location.protocol === "file:";
 if (offline) el("copy-backup").textContent = "Copy restore code";
 
-function showBackupOptions(message = "") {
+const recoveryKey = el("recovery-key");
+let transferVersion = 0;
+
+function clearTransfer() {
+  transferVersion++;
+  recoveryKey.value = "";
+  el("export-key").value = "";
+  el("export-code").value = "";
+  el("export-fields").hidden = true;
+  el("restore").hidden = false;
+  el("create-backup").hidden = false;
+  el("confirm-restore").onclick = null;
   backupCode.value = "";
+}
+
+transfer.onclose = clearTransfer;
+
+function showBackupOptions(message = "") {
+  clearTransfer();
   transferStatus.textContent = message;
   el("backup-options").hidden = false;
   el("restore-preview").hidden = true;
-  el("confirm-restore").onclick = null;
 }
 
-function previewRestore(code) {
-  const imported = Arcade.decodeWins(code, today);
+const alreadyRestored = "This backup has already been restored in this browser.";
+
+function saveRestore(imported, id) {
+  // Recheck both records in case another tab confirmed while the preview was open.
+  const used = read("restored");
+  const current = Arcade.mergeWins(wins, readWins());
+  const merged = Arcade.mergeWins(current, imported);
+  const added = merged.size - current.size;
+  wins = current;
+  if (used.includes(id)) return alreadyRestored;
+  if (!added) return "All wins already saved.";
+  if (!persist("wins", [...merged])) return "Couldn’t save wins. Check browser storage and try again.";
+  wins = merged;
+  if (!persist("restored", [...used, id])) {
+    return "Wins saved, but this browser couldn’t mark the backup as used.";
+  }
+  return "Restored " + added + (added === 1 ? " daily win." : " daily wins.");
+}
+
+async function previewRestore(code) {
+  const version = ++transferVersion;
+  const restoreDay = Arcade.dayNumber();
+  if (!Arcade.isEncryptedBackup(code, restoreDay)) {
+    transferStatus.textContent = code.startsWith("v1.")
+      ? "Unencrypted backups are no longer supported. Create a new backup in the original browser."
+      : "Invalid backup. Your wins are unchanged.";
+    return;
+  }
+  if (!globalThis.crypto?.subtle) {
+    transferStatus.textContent = "Open the HTTPS site or offline edition to decrypt this backup.";
+    return;
+  }
+  const key = recoveryKey.value.trim();
+  if (!key) {
+    transferStatus.textContent = "Enter the recovery key saved with this backup.";
+    recoveryKey.focus();
+    return;
+  }
+  const imported = await Arcade.decryptWins(code, key, restoreDay);
+  if (version !== transferVersion) return;
   if (!imported?.size) {
-    transferStatus.textContent = "Invalid or empty backup. Your wins are unchanged.";
+    transferStatus.textContent = "Check the recovery key and backup. Your wins are unchanged.";
+    return;
+  }
+  recoveryKey.value = "";
+  // The authenticated random IV identifies this export without storing the link or key.
+  const id = code.slice(3, 19);
+  if (read("restored").includes(id)) {
+    showBackupOptions(alreadyRestored);
     return;
   }
   const local = Arcade.mergeWins(wins, readWins());
@@ -175,25 +250,27 @@ function previewRestore(code) {
     transferStatus.textContent = "All wins already saved.";
     return;
   }
+  clearTransfer();
   el("backup-options").hidden = true;
   el("restore-preview").hidden = false;
   transferStatus.textContent = "Add " + count + (count === 1 ? " new daily win?" : " new daily wins?") +
     " Your existing wins will be kept.";
   el("cancel-restore").focus();
-  el("confirm-restore").onclick = () => {
-    // Another tab may have saved wins while the preview was open.
-    const current = Arcade.mergeWins(wins, readWins());
-    wins = Arcade.mergeWins(current, imported);
-    const added = wins.size - current.size;
-    renderStreak();
-    let message = "All wins already saved.";
-    if (added) {
-      message = persist("wins", [...wins])
-        ? "Restored " + added + (added === 1 ? " daily win." : " daily wins.")
-        : "Storage unavailable. Wins restored for this page only.";
+  const preview = transferVersion;
+  el("confirm-restore").onclick = async () => {
+    el("confirm-restore").onclick = null;
+    const save = () => {
+      if (preview !== transferVersion || !transfer.open) return;
+      const message = saveRestore(imported, id);
+      renderStreak();
+      showBackupOptions(message);
+      backupCode.focus();
+    };
+    try {
+      await withWinsLock(save);
+    } catch {
+      if (preview === transferVersion) showBackupOptions("Couldn’t finish the restore. Please try again.");
     }
-    showBackupOptions(message);
-    backupCode.focus();
   };
 }
 
@@ -205,6 +282,7 @@ function restoreFromHash() {
   history.replaceState(null, "", url);
   showBackupOptions();
   if (!transfer.open) transfer.showModal();
+  if (Arcade.isEncryptedBackup(code, Arcade.dayNumber())) backupCode.value = code;
   previewRestore(code);
 }
 
@@ -213,33 +291,50 @@ el("backup").onclick = () => {
   transfer.showModal();
 };
 
-el("copy-backup").onclick = async () => {
+el("create-backup").onclick = async () => {
   const savedWins = Arcade.mergeWins(wins, readWins());
   if (!savedWins.size) {
     transferStatus.textContent = "Win a daily puzzle to create your first backup.";
     return;
   }
-  const code = Arcade.encodeWins(savedWins, today);
-  const url = new URL(location.href);
-  url.search = "";
-  url.hash = "sync=" + code;
-  const backup = offline ? code : url.href;
+  const version = ++transferVersion;
   try {
-    await navigator.clipboard.writeText(backup);
-    transferStatus.textContent = offline ? "Restore code copied." : "Restore link copied.";
+    const { code, key } = await Arcade.encryptWins(savedWins, Arcade.dayNumber());
+    if (version !== transferVersion) return;
+    const url = new URL(location.href);
+    url.search = "";
+    url.hash = "sync=" + code;
+    el("export-code").value = offline ? code : url.href;
+    el("export-key").value = key;
+    el("export-fields").hidden = false;
+    el("restore").hidden = true;
+    el("create-backup").hidden = true;
+    transferStatus.textContent = "Save both items before closing.";
+    el("copy-backup").focus();
   } catch {
-    backupCode.value = backup;
-    backupCode.focus();
-    backupCode.select();
-    transferStatus.textContent = "Copy the selected backup manually.";
+    if (version === transferVersion) transferStatus.textContent = "Encryption unavailable. Try the HTTPS site or offline edition.";
   }
 };
+
+async function copyField(field, message) {
+  try {
+    await navigator.clipboard.writeText(field.value);
+    transferStatus.textContent = message;
+  } catch {
+    field.focus();
+    field.select();
+    transferStatus.textContent = "Copy the selected text manually.";
+  }
+}
+
+el("copy-backup").onclick = () => copyField(el("export-code"), offline ? "Restore code copied." : "Restore link copied.");
+el("copy-key").onclick = () => copyField(el("export-key"), "Recovery key copied. Save it separately.");
 
 el("restore").onsubmit = event => {
   event.preventDefault();
   const value = backupCode.value.trim();
   const link = /^(?:https?:\/\/[^#\s]+)?#sync=(.*)$/.exec(value);
-  previewRestore(link ? link[1] : value);
+  return previewRestore(link ? link[1] : value);
 };
 window.addEventListener("hashchange", restoreFromHash);
 restoreFromHash();

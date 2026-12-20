@@ -4,7 +4,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { round, streak, encodeWins, decodeWins, mergeWins, summary, dailyIndex, dayNumber, shortcut } = require("../engine");
+const { round, streak, encodeWins, decodeWins, encryptWins, decryptWins, mergeWins, summary, dailyIndex, dayNumber, shortcut } = require("../engine");
 const puzzles = require("../puzzles.json");
 
 test("every puzzle has a valid target and one-line patch", () => {
@@ -150,4 +150,21 @@ test("restoring twice keeps local wins and fills gaps without changing either in
   assert.deepEqual(mergeWins(merged, backup), merged);
   assert.deepEqual(local, new Set([0, 3]));
   assert.deepEqual(backup, new Set([1, 2, 3]));
+});
+
+test("encrypted snapshots need their own key and reject edits and future wins", async () => {
+  const wins = new Set([0, 1, 3]);
+  const { code, key } = await encryptWins(wins, 3);
+  const other = await encryptWins(wins, 3);
+  assert.match(code, /^v2\.[A-Za-z0-9_-]+$/);
+  assert.notEqual(other.code, code);
+  assert.notEqual(other.key, key);
+  assert.ok(!code.includes(key));
+  assert.deepEqual(await decryptWins(code, key, 3), wins);
+  assert.equal(await decryptWins(code, key, 2), null);
+  for (const wrong of ["", "bad", other.key]) assert.equal(await decryptWins(code, wrong, 3), null);
+  const edited = code.slice(0, 20) + (code[20] === "A" ? "B" : "A") + code.slice(21);
+  for (const bad of [edited, code.slice(0, -1), code + "x".repeat(1000), "v2.!!!"]) {
+    assert.equal(await decryptWins(bad, key, 3), null);
+  }
 });

@@ -122,7 +122,8 @@ dialog::backdrop { background:var(--backdrop) }
 #card { max-width:min(670px,92vw); padding:20px }
 #preview { display:block; width:100%; border-radius:10px; border:1px solid var(--editor-edge); margin:20px auto }
 #card p { margin-bottom:0 }
-#backup-code { display:block; width:100%; margin:6px 0 14px; padding:10px; font:16px monospace; border:2px solid var(--ink); border-radius:8px }
+#transfer label { display:block; margin-top:16px; font-size:14px; font-weight:700 }
+#transfer input { display:block; width:100%; margin:6px 0 14px; padding:10px; font:16px monospace; border:2px solid var(--ink); border-radius:8px }
 #transfer-status:not(:empty) { margin-top:14px }
 #restore-preview { margin-top:18px; flex-wrap:wrap }
 dialog ol { padding-left:22px }

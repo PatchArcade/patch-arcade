@@ -71,12 +71,22 @@
 <form method="dialog"><button class="plain close" aria-label="Close backup">✕</button></form>
 <h2 id="transfer-title">Daily streak</h2>
 <div id="backup-options">
-<p>Save a private copy of your daily wins. Make a new backup after each win. Anyone with the link can restore these dates.</p>
+<p>Each backup has a new recovery key. Save it separately from the link or code. Lost keys cannot be recovered.</p>
+<button class="button" id="create-backup">Create encrypted backup</button>
+<div id="export-fields" hidden>
+<label for="export-code">Restore link or code</label>
+<input id="export-code" readonly autocomplete="off">
 <button class="button" id="copy-backup">Copy restore link</button>
-<p>Paste a link or code to preview new wins. Guesses and practice rounds stay on this device.</p>
+<label for="export-key">Recovery key</label>
+<input id="export-key" readonly autocomplete="off">
+<button class="button" id="copy-key">Copy recovery key</button>
+</div>
 <form id="restore">
-<label for="backup-code">Restore link or code</label>
+<p>Each backup can be restored once per browser while its site data is kept. Other browsers can still use it.</p>
+<label for="backup-code">Paste a restore link or code</label>
 <input id="backup-code" required autocomplete="off" autocapitalize="off" spellcheck="false">
+<label for="recovery-key">Recovery key</label>
+<input id="recovery-key" type="password" required autocomplete="off" maxlength="64">
 <button class="button primary">Preview restore</button>
 </form>
 </div>

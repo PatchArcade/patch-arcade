@@ -16,11 +16,15 @@ The daily puzzle changes at midnight UTC and cycles through the collection. Prac
 
 ## Back up your streak
 
-Choose **Back up / restore** beside your streak, then **Copy restore link**. Save the link somewhere private before clearing browser data or changing devices. The offline edition copies a code instead. Each backup captures your daily wins at that moment, so save a fresh copy after your next win.
+Choose **Back up / restore** beside your streak, then **Create encrypted backup**. Save the restore link (a code in the offline edition) and store the recovery key separately. Save each item before copying the next. Every backup has a new key, and the game cannot recover a lost key. Make a fresh backup after your next win.
 
-Open a restore link, or paste a link or code into **Back up / restore** and choose **Preview restore**. Review the number of new days, then choose **Restore wins** to add them or **Cancel** to leave your streak unchanged. Opening a link alone never changes your wins. Restoring twice counts each day once. Guesses, puzzle answers and practice rounds stay out of the backup.
+Open the link, or paste a link or code into **Back up / restore**. Enter its key and choose **Preview restore**. Review the number of new days, then choose **Restore wins** or **Cancel**. Opening a link alone leaves your wins unchanged. After saving new wins, the game records a random backup identifier in this browser. It rejects repeat restores of that backup while the record remains. Previewing, canceling or entering a wrong key leaves the backup usable.
 
-Anyone with the link can read or import the dates. Only open restore links you trust. Use **Copy result** to share a challenge with friends.
+This check is local to the site and browser profile. Other devices, separate offline copies and browsers with cleared site data can still restore the same backup. A global single-use link would require shared state across devices.
+
+New backups use Web Crypto on HTTPS, localhost and supported offline browsers. Only daily win dates go into the encrypted backup. Older unencrypted links and codes are no longer accepted. If you still have your wins in the original browser, create an encrypted backup there before clearing site data.
+
+Streaks are personal records. Anyone with both items can restore a backup, and players control their own browser storage. Use **Copy result** to share a challenge with friends.
 
 ## Run it locally
 

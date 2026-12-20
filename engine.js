@@ -31,7 +31,7 @@ const Arcade = (() => {
     return n;
   }
 
-  // Version 1 stores sorted UTC days as base-36 ranges, e.g. v1.0-2.a.
+  // Internal plaintext format inside the authenticated envelope. Never import it directly.
   function encodeWins(wins, today = dayNumber()) {
     const days = [...wins].filter(n => Number.isInteger(n) && n >= 0 && n <= today)
       .sort((a, b) => a - b);
@@ -44,9 +44,13 @@ const Arcade = (() => {
     return parts.join(".");
   }
 
+  function maxCodeLength(today) {
+    return 2 + (today + 1) * (1 + today.toString(36).length);
+  }
+
   function decodeWins(code, today = dayNumber()) {
     // Bound input before splitting. No valid history needs more than one entry per day.
-    if (typeof code !== "string" || code.length > 2 + (today + 1) * (1 + today.toString(36).length)) return null;
+    if (typeof code !== "string" || code.length > maxCodeLength(today)) return null;
     const [version, ...ranges] = code.split(".");
     if (version !== "v1") return null;
     const days = new Set();
@@ -61,6 +65,44 @@ const Arcade = (() => {
       previous = last;
     }
     return days;
+  }
+
+  function base64url(bytes) {
+    return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  }
+
+  function unpack(text) {
+    const bytes = Uint8Array.from(atob(text.replaceAll("-", "+").replaceAll("_", "/")), c => c.charCodeAt(0));
+    if (base64url(bytes) !== text) throw new Error("Invalid encoding");
+    return bytes;
+  }
+
+  // Each v2 backup has its own key. Only the IV and authenticated ciphertext travel in the link.
+  async function encryptWins(wins, today = dayNumber()) {
+    const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 128 }, true, ["encrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = new TextEncoder().encode(encodeWins(wins, today));
+    const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data);
+    const raw = await crypto.subtle.exportKey("raw", key);
+    return { code: "v2." + base64url(iv) + base64url(new Uint8Array(encrypted)), key: base64url(new Uint8Array(raw)) };
+  }
+
+  function isEncryptedBackup(code, today = dayNumber()) {
+    // 12-byte IV, 16-byte authentication tag and the bounded range payload.
+    const max = 3 + Math.ceil((28 + maxCodeLength(today)) * 4 / 3);
+    return typeof code === "string" && code.length <= max && /^v2\.[A-Za-z0-9_-]{40,}$/.test(code);
+  }
+
+  async function decryptWins(code, recoveryKey, today = dayNumber()) {
+    if (!isEncryptedBackup(code, today) || typeof recoveryKey !== "string" || recoveryKey.length !== 22) return null;
+    try {
+      const key = await crypto.subtle.importKey("raw", unpack(recoveryKey), "AES-GCM", false, ["decrypt"]);
+      const iv = unpack(code.slice(3, 19));
+      const data = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, unpack(code.slice(19)));
+      return decodeWins(new TextDecoder().decode(data), today);
+    } catch {
+      return null;
+    }
   }
 
   function mergeWins(local, imported) {
@@ -82,6 +124,6 @@ const Arcade = (() => {
     return null;
   }
 
-  return { dayNumber, dailyIndex, round, streak, encodeWins, decodeWins, mergeWins, summary, shortcut };
+  return { dayNumber, dailyIndex, round, streak, encodeWins, decodeWins, isEncryptedBackup, encryptWins, decryptWins, mergeWins, summary, shortcut };
 })();
 if (typeof module !== "undefined") module.exports = Arcade;

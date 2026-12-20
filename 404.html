@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>404 · Route not found · Patch Arcade</title>
-<meta name="theme-color" content="#f6f4ff">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141124">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 32' shape-rendering='crispEdges'%3E%3Cpath fill='%231c1832' d='M6 0h4v4h4v4h10V4h4V0h4v5h-3v4h3v4h3v4h3v9h-4v-6h-3v5h-4v3h5v4h-9v-6h-8v6H6v-4h5v-3H7v-5H4v6H0v-9h3v-4h3V9h3V5H6z'/%3E%3Cpath fill='%238655ff' d='M10 10h18v3h3v4h-3v5h-4v2H14v-2h-4v-5H7v-4h3z'/%3E%3Cpath fill='%23b99aff' d='M10 10h18v2H10zM7 13h3v3H7z'/%3E%3Cpath fill='%231c1832' d='M11 13h16v7H11z'/%3E%3Cpath fill='%23d4ff58' d='M13 14h4v4h-4zm8 0h4v4h-4z'/%3E%3C/svg%3E">
 <style>
 * { box-sizing: border-box }
@@ -101,6 +103,34 @@ h2 { font-size: 28px; font-weight: 800; line-height: 1.22; letter-spacing: -1px;
 footer { text-align: center; padding: 22px 0 32px; border-top: 1px dashed #bcb3da; color: #5b5475; font-size: 14px }
 footer a { color: #5632bc; font-weight: 700 }
 noscript { display: block; padding: 0 30px 22px; color: #49435e; font-size: 14px }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #f4f1ff; --accent: #b79bff; --paper: #141124 }
+  body { background-image: radial-gradient(#2f284d .8px, transparent 1px) }
+  header, #game, .button { background: #1f1a33; border-color: #796eae }
+  #game { box-shadow: 6px 6px #090714 }
+  .button { box-shadow: 3px 3px #090714 }
+  .button:hover { box-shadow: 4px 4px #090714 }
+  .button:active, .ink, .ink:hover { box-shadow: none }
+  .ink { background: #312859 }
+  .ink:hover { background: #5532c2 }
+  .primary { background: var(--lime); color: #1c1730 }
+  :focus-visible { outline-color: #c7adff }
+  .kicker, .actions .plain, footer a { color: #c3abff }
+  .kicker:before { box-shadow: 3px 3px #4c3599 }
+  .hero p, #goal, #why, #message, noscript { color: #cdc6e6 }
+  .route-chip, .tag { background: #312859; color: #dfd3ff }
+  #number, footer { color: #afa6ce; border-color: #4d4375 }
+  .editor { background: #131022; border-block: 1px solid #4d4375 }
+  .bar { background: #241f3d }
+  #message.win { color: #7ef2b1 }
+  #message.miss { color: #ff8aa3 }
+  .patch { background: #17332a; border-color: #4d9e77; color: #d6ffe8 }
+  .brand svg > path:first-child, .bug > path:first-child, .track g[fill] { fill: #d7cff7 }
+  .track g[stroke] { stroke: #9d92d4 }
+  .track .cloud { fill: #2d264f }
+  #lives path { stroke: #d7cff7 }
+  #lives .empty { fill: #352e54 }
+}
 @media (forced-colors: active) {
   .button, .tag, .patch, #game { border: 2px solid CanvasText; box-shadow: none }
   .line { border-left: 4px solid transparent }
@@ -159,7 +189,7 @@ noscript { display: block; padding: 0 30px 22px; color: #49435e; font-size: 14px
 </div>
 </div>
 <div class="scene" id="scene" aria-hidden="true">
-<svg class="track" viewBox="0 0 360 132" fill="none"><g stroke="#231c39" stroke-width="3" stroke-linejoin="miter"><path d="M0 120h356m-304 8h42m165 0h17"/><path stroke-dasharray="7 7" d="M39 113Q79 38 118 106Q163 10 220 59" stroke-width="2"/><path fill="#fff" d="M13 52V40h10V29h26v10h14v13zM285 25V14h14V6h18v8h8v11z"/><path fill="#d4ff58" d="M315 118V99h-14V78h9v11h5V68h11v33h5V85h9v25h-14v8z"/><path d="M234 109h20m-13-7h18m-97-56h25m-11-9h18m-41 22h18"/><path d="M96 19v9h-9v4h9v9h4v-9h9v-4h-9v-9zM273 67v7h-7v4h7v7h4v-7h7v-4h-7v-7z" fill="#ffd85c" stroke-width="2"/></g><g fill="#231c39"><path d="M41 113h6v6h-6zm-7-7h4v4h-4zm81-1h6v6h-6zm10 2h4v4h-4zM137 28h4v4h-4zm120-16h5v5h-5zM69 91h5v5h-5zm211 36h5v3h-5zM185 112h43v4h-43z"/></g></svg>
+<svg class="track" viewBox="0 0 360 132" fill="none"><g stroke="#231c39" stroke-width="3" stroke-linejoin="miter"><path d="M0 120h356m-304 8h42m165 0h17"/><path stroke-dasharray="7 7" d="M39 113Q79 38 118 106Q163 10 220 59" stroke-width="2"/><path class="cloud" fill="#fff" d="M13 52V40h10V29h26v10h14v13zM285 25V14h14V6h18v8h8v11z"/><path fill="#d4ff58" d="M315 118V99h-14V78h9v11h5V68h11v33h5V85h9v25h-14v8z"/><path d="M234 109h20m-13-7h18m-97-56h25m-11-9h18m-41 22h18"/><path d="M96 19v9h-9v4h9v9h4v-9h9v-4h-9v-9zM273 67v7h-7v4h7v7h4v-7h7v-4h-7v-7z" fill="#ffd85c" stroke-width="2"/></g><g fill="#231c39"><path d="M41 113h6v6h-6zm-7-7h4v4h-4zm81-1h6v6h-6zm10 2h4v4h-4zM137 28h4v4h-4zm120-16h5v5h-5zM69 91h5v5h-5zm211 36h5v3h-5zM185 112h43v4h-43z"/></g></svg>
 <svg class="bug" viewBox="0 0 38 32" shape-rendering="crispEdges"><path fill="#1c1832" d="M6 0h4v4h4v4h10V4h4V0h4v5h-3v4h3v4h3v4h3v9h-4v-6h-3v5h-4v3h5v4h-9v-6h-8v6H6v-4h5v-3H7v-5H4v6H0v-9h3v-4h3V9h3V5H6z"/><path fill="#8655ff" d="M10 10h18v3h3v4h-3v5h-4v2H14v-2h-4v-5H7v-4h3z"/><path fill="#b99aff" d="M10 10h18v2H10zM7 13h3v3H7z"/><path fill="#1c1832" d="M11 13h16v7H11z"/><path fill="#d4ff58" d="M13 14h4v4h-4zm8 0h4v4h-4z"/></svg>
 </div>
 </section>
@@ -309,6 +339,7 @@ if (typeof document !== "undefined") (() => {
       heart.setAttribute("aria-hidden", "true");
       const shape = document.createElementNS(ns, "path");
       shape.setAttribute("d", "M1 4h3V1h5v3h4V1h5v3h3v7h-3v3h-3v2h-2v3H9v-3H7v-2H4v-3H1Z");
+      if (i >= lives) shape.setAttribute("class", "empty");
       shape.setAttribute("fill", i < lives ? "#ff607e" : "#e7e3f1");
       shape.setAttribute("stroke", "#211e34");
       shape.setAttribute("stroke-width", "1.7");
