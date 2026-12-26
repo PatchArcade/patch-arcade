@@ -3,11 +3,10 @@
 const el = id => document.getElementById(id);
 const languages = { py: "Python", js: "JavaScript", sql: "SQL" };
 const pad = n => String(n).padStart(3, "0");
-const today = Arcade.dayNumber();
 let wins = readWins();
 const rules = el("rules");
 const cache = new Map();
-let puzzles, daily, index, puzzle, state, dailyMode, key;
+let puzzles, roundDay, index, puzzle, state, dailyMode, key;
 
 function read(id) {
   try {
@@ -44,26 +43,29 @@ function highlight(target, source) {
   });
 }
 
-function openPuzzle(id, mode) {
-  index = id;
-  dailyMode = mode;
-  puzzle = puzzles[id];
-  key = (mode ? "day:" + today : "practice") + ":" + puzzle.file;
+function openPuzzle(id, fromLink = false) {
+  const now = new Date();
+  roundDay = Arcade.dayNumber(now.getTime());
+  const daily = Arcade.dailyIndex(roundDay, puzzles.length);
+  dailyMode = id === undefined || (fromLink && id === daily);
+  index = dailyMode ? daily : id;
+  puzzle = puzzles[index];
+  key = (dailyMode ? "day:" + roundDay : "practice") + ":" + puzzle.file;
   state = Arcade.round(cache.get(key) || read(key), puzzle);
-  const date = new Date().toLocaleDateString("en-GB", {
+  const date = now.toLocaleDateString("en-GB", {
     day: "numeric", month: "short", year: "numeric", timeZone: "UTC"
   });
-  el("date").textContent = mode ? "DAILY PUZZLE  /  " + date.toUpperCase() : "PRACTICE MODE";
+  el("date").textContent = dailyMode ? "DAILY PUZZLE  /  " + date.toUpperCase() : "PRACTICE MODE";
   el("title").textContent = puzzle.title;
-  el("number").textContent = "#" + pad(id + 1);
+  el("number").textContent = "#" + pad(index + 1);
   el("goal").textContent = puzzle.goal;
   el("file").textContent = puzzle.file;
   el("lang").textContent = languages[puzzle.file.split(".").pop()];
   el("fix").textContent = puzzle.fix.trim();
   el("why").textContent = puzzle.why;
   el("notice").textContent = "";
-  el("daily").hidden = mode;
-  el("practice").textContent = mode ? "Practice mode →" : "Shuffle ↻";
+  el("daily").hidden = dailyMode;
+  el("practice").textContent = dailyMode ? "Practice mode →" : "Shuffle ↻";
   el("game").setAttribute("aria-busy", "false");
   el("code").replaceChildren();
   puzzle.code.forEach((source, i) => {
@@ -83,6 +85,11 @@ function openPuzzle(id, mode) {
 }
 
 function choose(n) {
+  if (dailyMode && roundDay !== Arcade.dayNumber()) {
+    switchTo();
+    el("message").textContent = "A new daily puzzle is ready. That guess did not count.";
+    return;
+  }
   if (state.done || !puzzle.code[n - 1]?.trim() || state.guesses.includes(n)) return;
   const hadFocus = el("code").contains(document.activeElement);
   state = Arcade.round([...state.guesses, n], puzzle);
@@ -90,7 +97,7 @@ function choose(n) {
   persist(key, state.guesses);
   if (state.won && dailyMode) {
     wins = Arcade.mergeWins(wins, readWins());
-    wins.add(today);
+    wins.add(roundDay);
     persist("wins", [...wins]);
   }
   render();
@@ -137,16 +144,16 @@ function render() {
   el("result").hidden = !done;
 }
 
-function switchTo(id, mode) {
+function switchTo(id) {
   const url = new URL(location.href);
-  url.search = mode ? "" : "?p=" + (id + 1);
+  url.search = id === undefined ? "" : "?p=" + (id + 1);
   if (location.protocol !== "file:") history.replaceState(null, "", url);
-  openPuzzle(id, mode);
+  openPuzzle(id);
   window.scrollTo(0, 0);
 }
 
 function renderStreak() {
-  el("streak").textContent = Arcade.streak(today, wins) + " day streak";
+  el("streak").textContent = Arcade.streak(Arcade.dayNumber(), wins) + " day streak";
 }
 
 const transfer = el("transfer");
@@ -164,7 +171,7 @@ function showBackupOptions(message = "") {
 }
 
 function previewRestore(code) {
-  const imported = Arcade.decodeWins(code, today);
+  const imported = Arcade.decodeWins(code, Arcade.dayNumber());
   if (!imported?.size) {
     transferStatus.textContent = "Invalid or empty backup. Your wins are unchanged.";
     return;
@@ -219,7 +226,7 @@ el("copy-backup").onclick = async () => {
     transferStatus.textContent = "Win a daily puzzle to create your first backup.";
     return;
   }
-  const code = Arcade.encodeWins(savedWins, today);
+  const code = Arcade.encodeWins(savedWins, Arcade.dayNumber());
   const url = new URL(location.href);
   url.search = "";
   url.hash = "sync=" + code;
@@ -302,9 +309,9 @@ function saveCard() {
 el("help").onclick = () => rules.showModal();
 el("share").onclick = copyResult;
 el("save").onclick = saveCard;
-el("daily").onclick = () => switchTo(daily, true);
-el("next").onclick = () => switchTo((index + 1) % puzzles.length, false);
-el("practice").onclick = () => switchTo((index + 1 + Math.floor(Math.random() * (puzzles.length - 1))) % puzzles.length, false);
+el("daily").onclick = () => switchTo();
+el("next").onclick = () => switchTo((index + 1) % puzzles.length);
+el("practice").onclick = () => switchTo((index + 1 + Math.floor(Math.random() * (puzzles.length - 1))) % puzzles.length);
 document.addEventListener("keydown", event => {
   if (!puzzle) return;
   const action = Arcade.shortcut(event, { dailyMode, dialogOpen: !!document.querySelector("dialog[open]") });
@@ -314,10 +321,9 @@ document.addEventListener("keydown", event => {
 
 function init(data) {
   puzzles = data;
-  daily = Arcade.dailyIndex(today, puzzles.length);
   const id = Number(new URLSearchParams(location.search).get("p")) - 1;
   const shared = Number.isInteger(id) && id >= 0 && id < puzzles.length;
-  openPuzzle(shared ? id : daily, !shared || id === daily);
+  openPuzzle(shared ? id : undefined, true);
 }
 
 if (typeof bundledPuzzles !== "undefined") init(bundledPuzzles);
